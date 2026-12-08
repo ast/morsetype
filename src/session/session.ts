@@ -195,10 +195,13 @@ export function createSession(
     raf = requestAnimationFrame(tick);
   }
 
-  /** Remember how far into the book the session got (only what was actually heard). */
+  /**
+   * Remember how far into the book the session got (only what was actually heard). Only a
+   * running session saves: once it is done, the position may have been moved in the book panel.
+   */
   function saveProgress() {
     const cfg = config();
-    if (!cfg || cfg.source !== "book" || bookSize === 0) return;
+    if (status() !== "running" || !cfg || cfg.source !== "book" || bookSize === 0) return;
     setPosition(cfg.book, (bookStart + endedCount()) % bookSize);
   }
 

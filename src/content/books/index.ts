@@ -13,6 +13,8 @@ export function loadBook(id: string): Promise<string> {
     const load = loaders[key];
     if (!load) return Promise.reject(new Error(`unknown book: ${id}`));
     p = load().then((text) => text as string);
+    // Don't keep a failure (e.g. a dropped connection): the next attempt fetches again.
+    p.catch(() => cache.delete(key));
     cache.set(key, p);
   }
   return p;
